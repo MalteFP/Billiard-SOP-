@@ -29,8 +29,8 @@ func spawn_balls() -> void:
 
 	#add_ball(Vector2(table_size.x * 0.25 + 1, table_size.y * 0.5), Color.RED)
 	spawn_rack(Vector2(table_size.x * 0.25 + 1, table_size.y * 0.5))
-
-	shoot(cue, Vector2(1,0), 6, tip_height, tip_side)
+	await get_tree().create_timer(1).timeout
+	shoot(cue, Vector2(1,0), 5, tip_height, tip_side)
 
 
 func add_ball(pos_m: Vector2, col: Color) -> Ball:
