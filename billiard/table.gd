@@ -8,7 +8,7 @@ const E_CUSHION := 0.75
 const MU_CUSHION := 0.2
 const SOLVER_ITERATIONS := 20
 
-const tip_height := 0
+const tip_height := -0.25
 const tip_side := 0
 
 var balls: Array[Ball] = []
@@ -26,11 +26,11 @@ func _ready() -> void:
 
 func spawn_balls() -> void:
 	cue = add_ball(Vector2(table_size.x * 0.25, table_size.y * 0.5), Color.WHITE)
+	for i in range(1):
+		add_ball(Vector2(table_size.x * 1 - Ball.RADIUS * i*2 - 01, table_size.y * 0.5), Color.RED)
+	#spawn_rack(Vector2(table_size.x * 0.25 + 1.5, table_size.y * 0.5))
 
-	#add_ball(Vector2(table_size.x * 0.25 + 1, table_size.y * 0.5), Color.RED)
-	spawn_rack(Vector2(table_size.x * 0.25 + 1, table_size.y * 0.5))
-
-	shoot(cue, Vector2(1,0), 6, tip_height, tip_side)
+	shoot(cue, Vector2(1,0), 3, tip_height, tip_side)
 
 
 func add_ball(pos_m: Vector2, col: Color) -> Ball:
