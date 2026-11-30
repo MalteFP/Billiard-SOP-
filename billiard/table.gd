@@ -7,6 +7,7 @@ const MU_BALL := 0.06
 const E_CUSHION := 0.75
 const MU_CUSHION := 0.2
 const SOLVER_ITERATIONS := 20
+const FRICTION_STEPS := 100
 
 const tip_height := -0.25
 const tip_side := 0
@@ -26,18 +27,14 @@ func _ready() -> void:
 
 func spawn_balls() -> void:
 	cue = add_ball(Vector2(table_size.x * 0.25, table_size.y * 0.5), Color.WHITE)
-	for i in range(1):
-		add_ball(Vector2(table_size.x * 1 - Ball.RADIUS * i*2 - 01, table_size.y * 0.5), Color.RED)
+
 	#spawn_rack(Vector2(table_size.x * 0.25 + 1.5, table_size.y * 0.5))
 
-<<<<<<< HEAD
-	shoot(cue, Vector2(1,0), 3, tip_height, tip_side)
-=======
+
 	#add_ball(Vector2(table_size.x * 0.25 + 1, table_size.y * 0.5), Color.RED)
 	spawn_rack(Vector2(table_size.x * 0.25 + 1, table_size.y * 0.5))
 	await get_tree().create_timer(1).timeout
 	shoot(cue, Vector2(1,0), 5, tip_height, tip_side)
->>>>>>> ef33c3279f3eafacedfc3864da1d96498e6a613c
 
 
 func add_ball(pos_m: Vector2, col: Color) -> Ball:
@@ -149,22 +146,56 @@ func resolve_ball_collisions() -> void:
 			c.acc = new_acc
 			a.velocity -= n * lam / Ball.MASS
 			b.velocity += n * lam / Ball.MASS
-
-	# 4. Friction between the ball surfaces (throw and side spin transfer),
-	#    limited by the normal impulse each contact carried.
+	# 4. Ball-ball friction (Kim 2024, without table friction during impact).
 	for c in contacts:
 		var a: Ball = c.a
 		var b: Ball = c.b
 		var n: Vector2 = c.n
 		var jn: float = c.acc
+		if jn <= 0.0:
+			continue
+
 		var t := Vector2(-n.y, n.x)
-		var slip := (a.velocity - b.velocity).dot(t) \
-			+ Ball.RADIUS * (a.angular_velocity.z + b.angular_velocity.z)
-		var f := clampf(-slip * Ball.MASS / 7.0, -MU_BALL * jn, MU_BALL * jn)
-		a.velocity += t * f / Ball.MASS
-		b.velocity -= t * f / Ball.MASS
-		a.angular_velocity.z += Ball.RADIUS * f / Ball.INERTIA
-		b.angular_velocity.z += Ball.RADIUS * f / Ball.INERTIA
+		var spin_sum := a.angular_velocity + b.angular_velocity
+
+		# Slip at the contact point: horizontal (along t) and vertical (+z = into table).
+		var slip_t := (a.velocity - b.velocity).dot(t) + Ball.RADIUS * spin_sum.z
+		var slip_z := Ball.RADIUS * (spin_sum.x * n.y - spin_sum.y * n.x)
+
+		var dp := jn / FRICTION_STEPS
+
+		for step_index in FRICTION_STEPS:
+			var slip := Vector2(slip_t, slip_z).length()
+			if slip < 0.000001:
+				break
+
+			var ft: float   # friction impulse on a, along t
+			var fz: float   # friction impulse on a, vertical
+			var stops := slip <= 6.0 * MU_BALL * dp / Ball.MASS
+
+			if stops:
+				# Slip ends: do not let friction reverse it.
+				ft = -slip_t * Ball.MASS / 7.0
+				fz = -slip_z * Ball.MASS / 6.0
+			else:
+				ft = -MU_BALL * dp * slip_t / slip
+				fz = -MU_BALL * dp * slip_z / slip
+
+			# Horizontal velocity
+			a.velocity += t * ft / Ball.MASS
+			b.velocity -= t * ft / Ball.MASS
+
+			# Rotation: both balls get the same change
+			var delta_spin := Vector3(fz * n.y, -fz * n.x, ft) * Ball.RADIUS / Ball.INERTIA
+			a.angular_velocity += delta_spin
+			b.angular_velocity += delta_spin
+
+			if stops:
+				break
+
+			# Update slip, so the friction direction can change
+			slip_t += 7.0 * ft / Ball.MASS
+			slip_z += 6.0 * fz / Ball.MASS
 
 
 func _unhandled_input(event: InputEvent) -> void:
