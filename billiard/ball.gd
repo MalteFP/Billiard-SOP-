@@ -7,12 +7,12 @@ var velocity := Vector2.ZERO
 var angular_velocity := Vector3.ZERO
 var orientation := Basis.IDENTITY
 
-const RADIUS := 0.02857
-const MASS := 0.17
+const RADIUS := 0.0305
+const MASS := 0.2112
 const GRAVITY := 9.82
-const MU_SLIDE := 0.2
-const MU_ROLL := 0.01
-const MU_SPIN := 0.044
+const MU_SLIDE := 0.41144
+const MU_ROLL := 0.0074996
+const MU_SPIN := 0.044 * 2.0 / 3.0
 const INERTIA := 0.4 * MASS * pow(RADIUS, 2)
 const PIXELS_PER_METER := 1000
 const EPS := 0.0005
@@ -53,7 +53,6 @@ func update_sliding(delta: float) -> float:
 	if dt >= t_stop:
 		sync_rolling()
 	return dt
-
 func update_friction(delta: float) -> void:
 	var speed := velocity.length()
 	if speed < EPS:
@@ -74,7 +73,7 @@ func update_friction(delta: float) -> void:
 
 
 func update_spin(delta: float) -> void:
-	var decel := (5.0 / 3.0) * MU_SPIN * GRAVITY / RADIUS * delta
+	var decel := (5.0 / 2.0) * MU_SPIN * GRAVITY / RADIUS * delta
 	angular_velocity.z = move_toward(angular_velocity.z, 0.0, decel)
 
 
@@ -105,4 +104,6 @@ func _draw() -> void:
 func set_pos(pos: Vector2):
 	position = pos * PIXELS_PER_METER
 func get_pos() -> Vector2:
+	
 	return position / PIXELS_PER_METER
+	

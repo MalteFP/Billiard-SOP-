@@ -1,6 +1,6 @@
 extends Node2D
 
-@export var table_size := Vector2(2.54, 1.27)
+@export var table_size := Vector2(2.12, 1.05)
 
 const E_BALL := 0.95
 const MU_BALL := 0.06
@@ -26,16 +26,22 @@ func _ready() -> void:
 
 
 func spawn_balls() -> void:
+	test_2()
+
+func test_2() -> void:
 	cue = add_ball(Vector2(table_size.x * 0.25, table_size.y * 0.5), Color.WHITE)
-
-	#spawn_rack(Vector2(table_size.x * 0.25 + 1.5, table_size.y * 0.5))
-
-
-	#add_ball(Vector2(table_size.x * 0.25 + 1, table_size.y * 0.5), Color.RED)
-	spawn_rack(Vector2(table_size.x * 0.25 + 1, table_size.y * 0.5))
+	spawn_rack(Vector2(table_size.x * 0.75, table_size.y * 0.5))
+	
 	await get_tree().create_timer(1).timeout
-	shoot(cue, Vector2(1,0), 5, tip_height, tip_side)
+	shoot(cue, Vector2(1, 0), 4)
 
+func test_1() -> void:
+	cue = add_ball(Vector2(table_size.x * 0.25, table_size.y * 0.5), Color.WHITE)
+	
+	add_ball(Vector2(table_size.x * 0.75, table_size.y * 0.75), Color.RED)
+	await get_tree().create_timer(1).timeout
+	shoot(cue, Vector2(table_size.x * 0.5, table_size.y * 0.25), 4)
+	
 
 func add_ball(pos_m: Vector2, col: Color) -> Ball:
 	var b := Ball.new()
@@ -47,16 +53,12 @@ func add_ball(pos_m: Vector2, col: Color) -> Ball:
 
 
 func _physics_process(delta: float) -> void:
-	var fastest := 0.0
-	for b in balls:
-		fastest = maxf(fastest, b.velocity.length())
-	var steps := clampi(ceili(fastest * delta / (0.5 * Ball.RADIUS)), 1, 20)
+	var steps := 20
 	var dt := delta / steps
 
 	for s in steps:
 		for b in balls:
 			b.step(dt)
-		for b in balls:
 			collide_cushions(b)
 		resolve_ball_collisions()
 
@@ -98,7 +100,7 @@ func bounce_cushion(b: Ball, n: Vector2) -> void:
 
 
 # Resolves ALL ball-ball contacts of this step together, so the result does not
-# depend on which pair happens to be processed first (keeps symmetric breaks symmetric).
+# depend on which pair happens to be processed fiBrst (keeps symmetric breaks symmetric).
 func resolve_ball_collisions() -> void:
 	var r := Ball.RADIUS
 	var contacts: Array[Dictionary] = []
