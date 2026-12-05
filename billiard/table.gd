@@ -4,7 +4,7 @@ extends Node2D
 
 const E_BALL := 0.95
 const MU_BALL := 0.06
-const E_CUSHION := 0.75
+const E_CUSHION := 0.78957
 const MU_CUSHION := 0.2
 const SOLVER_ITERATIONS := 20
 const FRICTION_STEPS := 100

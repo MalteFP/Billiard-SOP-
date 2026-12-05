@@ -12,7 +12,7 @@ const MASS := 0.2112
 const GRAVITY := 9.82
 const MU_SLIDE := 0.41144
 const MU_ROLL := 0.0074996
-const MU_SPIN := 0.044 * 2.0 / 3.0
+const a_spin := 8.4684
 const INERTIA := 0.4 * MASS * pow(RADIUS, 2)
 const PIXELS_PER_METER := 1000
 const EPS := 0.0005
@@ -73,7 +73,7 @@ func update_friction(delta: float) -> void:
 
 
 func update_spin(delta: float) -> void:
-	var decel := (5.0 / 2.0) * MU_SPIN * GRAVITY / RADIUS * delta
+	var decel := a_spin * delta
 	angular_velocity.z = move_toward(angular_velocity.z, 0.0, decel)
 
 
