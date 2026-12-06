@@ -2,10 +2,10 @@ extends Node2D
 
 @export var table_size := Vector2(2.12, 1.05)
 
-const E_BALL := 0.95
-const MU_BALL := 0.06
+const E_BALL := 0.95203
+const MU_BALL := 0.031674
 const E_CUSHION := 0.78957
-const MU_CUSHION := 0.2
+const MU_CUSHION := 0.066414
 const SOLVER_ITERATIONS := 20
 const FRICTION_STEPS := 100
 
